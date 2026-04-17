@@ -6,10 +6,23 @@
           <span class="logo-icon">✨</span>
           <h1 class="logo-title">习惯打卡小工具</h1>
         </div>
-        <button class="add-btn" @click="showAddModal = true">
-          <span class="add-icon">+</span>
-          新增习惯
-        </button>
+        <div class="header-buttons">
+          <button 
+            class="check-all-btn" 
+            :disabled="store.uncompletedToday === 0"
+            @click="handleCheckAll"
+          >
+            <span class="check-all-icon">✓✓</span>
+            一键打卡
+            <span v-if="store.uncompletedToday > 0" class="check-all-badge">
+              {{ store.uncompletedToday }}
+            </span>
+          </button>
+          <button class="add-btn" @click="showAddModal = true">
+            <span class="add-icon">+</span>
+            新增习惯
+          </button>
+        </div>
       </div>
     </header>
 
@@ -68,6 +81,13 @@ function handleDeleteRequest(habit: Habit) {
 
 function handleDeleteConfirm(id: string) {
   store.deleteHabit(id)
+}
+
+function handleCheckAll() {
+  const count = store.checkAllToday()
+  if (count > 0) {
+    console.log(`已为 ${count} 个习惯打卡`)
+  }
 }
 </script>
 
@@ -148,6 +168,62 @@ function handleDeleteConfirm(id: string) {
   font-weight: bold;
 }
 
+.header-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.check-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border: 2px solid #52c41a;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #52c41a;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.check-all-btn:not(:disabled):hover {
+  background: #52c41a;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+}
+
+.check-all-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #d9d9d9;
+  color: #8c8c8c;
+}
+
+.check-all-icon {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.check-all-badge {
+  background: #52c41a;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.check-all-btn:not(:disabled):hover .check-all-badge {
+  background: white;
+  color: #52c41a;
+}
+
 .app-main {
   flex: 1;
   padding: 24px 0;
@@ -183,9 +259,14 @@ function handleDeleteConfirm(id: string) {
     font-size: 28px;
   }
 
-  .add-btn {
-    padding: 10px 16px;
+  .add-btn,
+  .check-all-btn {
+    padding: 10px 14px;
     font-size: 14px;
+  }
+
+  .header-buttons {
+    gap: 10px;
   }
 
   .container {
@@ -208,9 +289,14 @@ function handleDeleteConfirm(id: string) {
     justify-content: center;
   }
 
-  .add-btn {
-    justify-content: center;
+  .header-buttons {
     width: 100%;
+  }
+
+  .add-btn,
+  .check-all-btn {
+    justify-content: center;
+    flex: 1;
   }
 }
 </style>

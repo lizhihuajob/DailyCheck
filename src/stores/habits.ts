@@ -93,6 +93,10 @@ export const useHabitsStore = defineStore('habits', () => {
     habits.value.filter(h => h.checkDates.includes(today.value)).length
   )
 
+  const uncompletedToday = computed(() => 
+    habits.value.filter(h => !h.checkDates.includes(today.value)).length
+  )
+
   const totalHabits = computed(() => habits.value.length)
 
   function loadHabits() {
@@ -155,17 +159,40 @@ export const useHabitsStore = defineStore('habits', () => {
     sortType.value = type
   }
 
+  function checkAllToday(): number {
+    const todayDate = today.value
+    let count = 0
+
+    habits.value.forEach(habit => {
+      if (!habit.checkDates.includes(todayDate)) {
+        habit.checkDates.push(todayDate)
+        const streak = calculateStreak(habit.checkDates)
+        habit.currentStreak = streak.current
+        habit.maxStreak = Math.max(habit.maxStreak, streak.max)
+        count++
+      }
+    })
+
+    if (count > 0) {
+      saveHabits()
+    }
+
+    return count
+  }
+
   return {
     habits,
     sortType,
     sortedHabits,
     completedToday,
+    uncompletedToday,
     totalHabits,
     loadHabits,
     addHabit,
     deleteHabit,
     toggleCheck,
     isCheckedToday,
-    setSortType
+    setSortType,
+    checkAllToday
   }
 })

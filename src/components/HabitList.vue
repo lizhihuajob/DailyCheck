@@ -56,6 +56,10 @@ import HabitCard from './HabitCard.vue'
 
 const store = useHabitsStore()
 
+const emit = defineEmits<{
+  (e: 'delete', habit: Habit): void
+}>()
+
 const progressPercentage = computed(() => {
   if (store.totalHabits === 0) return 0
   return Math.round((store.completedToday / store.totalHabits) * 100)
@@ -67,10 +71,6 @@ function handleDelete(id: string) {
     emit('delete', habit)
   }
 }
-
-defineEmits<{
-  (e: 'delete', habit: Habit): void
-}>()
 </script>
 
 <style scoped>
